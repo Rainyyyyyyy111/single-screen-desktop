@@ -1,0 +1,4 @@
+/target/
+/SingleScreen.exe
+__pycache__/
+*.pyc
