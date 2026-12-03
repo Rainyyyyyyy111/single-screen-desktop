@@ -20,6 +20,7 @@ pub const HOVER: u32 = WM_APP + 2;
 const TRAY: u32 = WM_APP + 3;
 const LAYOUT_TIMER: usize = 1;
 const HINT_TIMER: usize = 2;
+const APP_ICON: *const u16 = 1 as _; // Resource ID assigned by winresource::set_icon
 const CLASS: *const u16 = w!("SingleScreenDesktop.Rust.Window.0A7657EF");
 
 thread_local! {
@@ -36,12 +37,30 @@ unsafe fn tray(hwnd: HWND, op: u32) -> bool {
     icon.cbSize = std::mem::size_of_val(&icon) as u32;
     icon.hWnd = hwnd;
     icon.uID = 1;
+    if op == NIM_DELETE {
+        return Shell_NotifyIconW(op, &icon) != 0;
+    }
     icon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     icon.uCallbackMessage = TRAY;
-    icon.hIcon = LoadIconW(null_mut(), IDI_APPLICATION);
-    let tip: Vec<_> = "单屏桌面 · Win+D（右键退出）".encode_utf16().collect();
+    let taskbar = FindWindowW(w!("Shell_TrayWnd"), null());
+    let dpi = GetDpiForWindow(taskbar);
+    let dpi = if dpi == 0 { GetDpiForSystem() } else { dpi };
+    icon.hIcon = LoadImageW(
+        GetModuleHandleW(null()),
+        APP_ICON,
+        IMAGE_ICON,
+        GetSystemMetricsForDpi(SM_CXSMICON, dpi),
+        GetSystemMetricsForDpi(SM_CYSMICON, dpi),
+        LR_DEFAULTCOLOR,
+    );
+    if icon.hIcon.is_null() {
+        return false;
+    }
+    let tip: Vec<_> = "一屏归桌 · Win+D（右键退出）".encode_utf16().collect();
     icon.szTip[..tip.len()].copy_from_slice(&tip);
-    Shell_NotifyIconW(op, &icon) != 0
+    let shown = Shell_NotifyIconW(op, &icon) != 0;
+    DestroyIcon(icon.hIcon);
+    shown
 }
 unsafe fn menu(hwnd: HWND) {
     let menu = CreatePopupMenu();
@@ -157,6 +176,7 @@ unsafe extern "system" fn procedure(
             0
         }
         WM_DISPLAYCHANGE | WM_DPICHANGED | WM_SETTINGCHANGE => {
+            tray(hwnd, NIM_MODIFY);
             SetTimer(hwnd, LAYOUT_TIMER, 300, None);
             0
         }
@@ -215,7 +235,7 @@ unsafe fn run() -> Result<(), String> {
     let hwnd = CreateWindowExW(
         WS_EX_TOOLWINDOW,
         CLASS,
-        w!("单屏桌面"),
+        w!("一屏归桌"),
         WS_POPUP,
         0,
         0,
@@ -302,11 +322,11 @@ unsafe fn run() -> Result<(), String> {
 
 fn main() {
     if let Err(error) = unsafe { run() } {
-        let message: Vec<_> = format!("单屏桌面启动失败。\n{error}\0")
+        let message: Vec<_> = format!("一屏归桌启动失败。\n{error}\0")
             .encode_utf16()
             .collect();
         unsafe {
-            MessageBoxW(null_mut(), message.as_ptr(), w!("单屏桌面"), MB_ICONERROR);
+            MessageBoxW(null_mut(), message.as_ptr(), w!("一屏归桌"), MB_ICONERROR);
         }
     }
 }

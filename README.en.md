@@ -12,7 +12,7 @@ Double-click `SingleScreen.exe` to run it for the current sign-in session. If yo
 
 - **Keyboard.** Move the pointer to a monitor and press **Win + D**. Holding D triggers the action once.
 - **Mouse.** Click **Show desktop** at the far end of that monitor’s taskbar. If a secondary monitor has no system button, use the last eight logical pixels of its horizontal taskbar. A thin line appears on hover. If an application covers that area, the application receives the click.
-- **Exit.** Open the notification icon’s menu and choose the exit command to restore the windows the program minimized. In v0.1.0 the icon tooltip reads `单屏桌面 · Win+D`. You can also run `.\SingleScreen.exe --exit` from the executable’s directory.
+- **Exit.** Right-click the mint and indigo dual-monitor icon in the notification area and choose the exit command to restore the windows the program minimized. Its tooltip reads `一屏归桌 · Win+D`. You can also run `.\SingleScreen.exe --exit` from the executable’s directory.
 
 Each monitor keeps its own list of minimized windows. You can use the keyboard to minimize and the mouse to restore, or vice versa. Maximized windows return maximized, and windows you had already minimized stay that way. A window spanning two monitors belongs to the one containing the larger part of it.
 
@@ -24,7 +24,7 @@ Tested with the standard horizontal Windows 11 taskbar. Windows may block operat
 
 ## Build
 
-In a Windows x64 Rust development environment, run the following command.
+In a Windows x64 Rust development environment, run the following command. Building the icon resource requires the Windows SDK for MSVC or MinGW-w64 with GCC and binutils for GNU.
 
 ```powershell
 cargo build --locked --release

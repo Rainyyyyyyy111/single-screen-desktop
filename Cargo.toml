@@ -1,11 +1,14 @@
 [package]
 name = "single-screen-desktop"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Show the desktop on the monitor under the pointer on Windows 11"
 
 [features]
 acceptance = []
+
+[build-dependencies]
+winresource = { version = "0.1.34", default-features = false }
 
 [dependencies]
 windows-sys = { version = "=0.61.2", features = [
